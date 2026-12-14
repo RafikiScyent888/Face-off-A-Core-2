@@ -12,7 +12,7 @@ read = lambda n: (D / n).read_text()
 
 def bundle_app() -> str:
     page = read("index.html")
-    for src in ["questions-core2.js", "firebase-config.js", "qr.js", "app.js"]:
+    for src in ["cwp-easier-reading.js", "questions-core2.js", "acronyms-core2.js", "firebase-config.js", "qr.js", "app.js"]:
         js = read(src).replace("</script>", "<\\/script>")
         # index.html cache-busts with ?v=N — match the tag with or without it
         page = re.sub(rf'<script src="{re.escape(src)}(\?[^"]*)?"></script>',
@@ -24,6 +24,7 @@ def bundle_app() -> str:
 
 PREVIEW_SHELL = """<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
+<script>"__READING__"</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FACE-OFF: A+ Core 2 — Live Preview</title>
 <style>
@@ -51,7 +52,31 @@ iframe{flex:1;width:100%;border:0;background:#0f1f4d}
 .phones .pane{flex:1;min-width:0}
 @media (max-width:1450px){.phones{flex:0 0 500px}}
 @media (max-width:1100px){main{flex-direction:column}.phones{flex:0 0 400px}}
-</style></head>
+</style>
+<style id="aaa-contrast">
+/* AAA contrast (14 December 2026): nothing faded, the gold lighter (bold gold on the header 7:1), the mark solid gold (its orange
+   end put the dark lettering at 4.35:1). The program footer sits under the panels; under 1150px wide the page scrolls instead of
+   cutting the panels off, and on a phone they stack. */
+:root{--royal-yellow:#fde047;--yellow:#fde047}
+body *,body *::before,body *::after{opacity:1 !important}
+.mark{background:var(--royal-yellow)}
+#cwp-footer{margin:0}
+@media (max-width:1150px){
+  body{height:auto;min-height:100vh;overflow:auto}
+  main{flex:none} #hostpane{flex:none;height:82vh} .phones{flex:none;height:82vh}
+}
+@media (max-width:700px){
+  .steps{margin-left:0;text-align:left}
+  .phones{flex-direction:column;height:auto} .phones .pane{flex:none;height:82vh}
+}
+</style>
+<style id="cwp-footer-style">
+/* the Cyber Warrior Program footer: its own navy band (white lettering 15:1) so it reads the same on light and dark pages */
+#cwp-footer{box-sizing:border-box;display:block;width:100%;flex:0 0 auto;grid-column:1/-1;align-self:stretch;margin:24px 0 0;padding:14px 16px;background:#0b1f3a;border-top:3px solid #5b4bb7;color:#f1f5f9;font:14px/1.55 Arial,"Segoe UI",sans-serif;text-align:center;letter-spacing:normal;word-spacing:normal;text-transform:none;position:relative;z-index:1}
+#cwp-footer p{margin:0 auto;max-width:760px;padding:0;color:#f1f5f9;font:inherit;text-align:center;letter-spacing:normal;text-transform:none}
+@media print{#cwp-footer{background:#fff;color:#111;border-top-color:#111}#cwp-footer p{color:#111}}
+</style>
+</head>
 <body>
 <header>
   <div class="mark">&#9876;</div>
@@ -75,6 +100,7 @@ iframe{flex:1;width:100%;border:0;background:#0f1f4d}
       <iframe title="Student device 2" srcdoc="__P2__"></iframe></div>
   </div>
 </main>
+<footer id="cwp-footer"><p>Cyber Warrior Program &mdash; built by an instructor, for students, to make certification study more interactive. For educational purposes only. Not affiliated with, endorsed by, or sponsored by CompTIA&reg;. All trademarks belong to their respective owners.</p></footer>
 </body></html>
 """ 
 
@@ -100,7 +126,7 @@ function routeForced(h) {
         "__P1__":   routed("/play/DEMO/1"),
         "__P2__":   routed("/play/DEMO/2"),
     }
-    out = PREVIEW_SHELL
+    out = PREVIEW_SHELL.replace('"__READING__"', read("cwp-easier-reading.js").replace("</script>", "<\\/script>"))
     for key, doc in frames.items():
         out = out.replace(key, html.escape(doc, quote=True))
     return out
@@ -112,5 +138,5 @@ if __name__ == "__main__":
         (D / "FACE-OFF-A-Core-2.html").write_text(bundle_app())
         print("wrote FACE-OFF-A-Core-2.html")
     else:
-        (D / "FACE-OFF-PREVIEW.html").write_text(bundle_preview())
-        print("wrote FACE-OFF-PREVIEW.html")
+        (D / "FACEOFFPREVIEW.html").write_text(bundle_preview())
+        print("wrote FACEOFFPREVIEW.html")
